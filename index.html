@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#24533b" />
+  <meta name="description" content="Dein Wochen- und Budgetplaner für unterwegs." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Mein Wochenplaner</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">WOCHE IM BLICK</p>
+        <h1>Mein Planer</h1>
+      </div>
+      <button class="icon-button" id="settingsBtn" type="button" aria-label="Einstellungen öffnen">⚙</button>
+    </header>
+
+    <main>
+      <section id="overview" class="screen active" aria-labelledby="overviewHeading">
+        <div class="week-nav card">
+          <button class="chevron" id="prevWeek" type="button" aria-label="Vorherige Woche">‹</button>
+          <div>
+            <p class="muted">Deine Woche</p>
+            <h2 id="weekLabel">–</h2>
+          </div>
+          <button class="chevron" id="nextWeek" type="button" aria-label="Nächste Woche">›</button>
+        </div>
+
+        <section class="hero card">
+          <div>
+            <p class="eyebrow">HEUTE</p>
+            <h2 id="todayLabel">–</h2>
+            <p id="todayFocus" class="muted">Plane deine wichtigsten Dinge.</p>
+          </div>
+          <button id="jumpToday" class="secondary-button" type="button">Zu heute</button>
+        </section>
+
+        <section class="progress-card card">
+          <div class="row-between"><h3>Wochenfortschritt</h3><strong id="progressText">0 %</strong></div>
+          <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+          <p id="progressSubtext" class="muted">Noch keine Aufgaben geplant</p>
+        </section>
+
+        <section aria-labelledby="daysHeading">
+          <div class="section-heading"><h2 id="daysHeading">Tagesübersicht</h2><button id="addTaskFromOverview" class="text-button" type="button">+ Aufgabe</button></div>
+          <div id="dayCards" class="day-cards"></div>
+        </section>
+      </section>
+
+      <section id="planner" class="screen" aria-labelledby="plannerHeading">
+        <div class="section-heading"><div><p class="eyebrow">WOCHENPLAN</p><h2 id="plannerHeading">Deine Aufgaben</h2></div><button id="addTaskBtn" class="primary-button" type="button">+ Aufgabe</button></div>
+        <div id="plannerDays" class="planner-days"></div>
+      </section>
+
+      <section id="budget" class="screen" aria-labelledby="budgetHeading">
+        <div class="section-heading"><div><p class="eyebrow">GELD IM BLICK</p><h2 id="budgetHeading">Wochenbudget</h2></div><button id="addExpenseBtn" class="primary-button" type="button">+ Ausgabe</button></div>
+        <div class="budget-summary card">
+          <div class="budget-value"><span>Budget</span><strong id="budgetAmount">0,00 €</strong></div>
+          <div class="budget-value"><span>Ausgaben</span><strong id="spentAmount">0,00 €</strong></div>
+          <div class="budget-remaining"><span>Übrig</span><strong id="remainingAmount">0,00 €</strong></div>
+          <div class="progress-track"><div id="budgetBar" class="budget-fill"></div></div>
+          <p id="budgetHint" class="muted">Lege dein Wochenbudget fest.</p>
+        </div>
+        <div class="card compact-form">
+          <label for="budgetInput">Wochenbudget festlegen</label>
+          <div class="inline-form"><input id="budgetInput" inputmode="decimal" placeholder="z. B. 80" /><button id="saveBudgetBtn" class="secondary-button" type="button">Speichern</button></div>
+        </div>
+        <section class="spending-section" aria-labelledby="expensesHeading">
+          <div class="section-heading"><h3 id="expensesHeading">Ausgaben</h3><span id="expenseCount" class="badge">0</span></div>
+          <div id="expenseList" class="list-stack"></div>
+        </section>
+      </section>
+
+      <section id="more" class="screen" aria-labelledby="moreHeading">
+        <p class="eyebrow">MEIN BEREICH</p><h2 id="moreHeading">Mehr</h2>
+        <div class="list-menu card">
+          <button id="exportBtn" type="button"><span>⇩</span><span><strong>Daten exportieren</strong><small>Backup als JSON-Datei</small></span><span>›</span></button>
+          <label class="file-row"><span>⇧</span><span><strong>Daten importieren</strong><small>Backup wiederherstellen</small></span><span>›</span><input id="importInput" type="file" accept="application/json" /></label>
+          <button id="resetBtn" type="button"><span>↺</span><span><strong>Planer zurücksetzen</strong><small>Alle Daten auf diesem Gerät löschen</small></span><span>›</span></button>
+        </div>
+        <div class="card tip-card"><p class="eyebrow">TIPP</p><h3>Nur du siehst deine Daten.</h3><p class="muted">Alles wird lokal auf deinem Smartphone gespeichert — ohne Konto und ohne Werbung.</p></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Hauptnavigation">
+      <button class="nav-item active" data-screen="overview" type="button"><span>⌂</span><span>Heute</span></button>
+      <button class="nav-item" data-screen="planner" type="button"><span>✓</span><span>Plan</span></button>
+      <button class="nav-item" data-screen="budget" type="button"><span>€</span><span>Budget</span></button>
+      <button class="nav-item" data-screen="more" type="button"><span>•••</span><span>Mehr</span></button>
+    </nav>
+  </div>
+
+  <dialog id="taskDialog" class="dialog"><form method="dialog" id="taskForm">
+    <div class="dialog-header"><h2 id="taskDialogTitle">Neue Aufgabe</h2><button class="icon-button" value="cancel" aria-label="Schließen">×</button></div>
+    <input type="hidden" id="taskId" />
+    <label for="taskTitle">Aufgabe</label><input id="taskTitle" maxlength="80" required placeholder="z. B. Mathe lernen" />
+    <label for="taskDay">Tag</label><select id="taskDay"></select>
+    <label for="taskNote">Notiz <span class="muted">optional</span></label><textarea id="taskNote" maxlength="200" placeholder="Details oder Erinnerung"></textarea>
+    <div class="dialog-actions"><button value="cancel" class="secondary-button" type="button" id="cancelTaskBtn">Abbrechen</button><button class="primary-button" type="submit">Speichern</button></div>
+  </form></dialog>
+
+  <dialog id="expenseDialog" class="dialog"><form method="dialog" id="expenseForm">
+    <div class="dialog-header"><h2>Neue Ausgabe</h2><button class="icon-button" value="cancel" aria-label="Schließen">×</button></div>
+    <label for="expenseName">Wofür?</label><input id="expenseName" maxlength="80" required placeholder="z. B. Supermarkt" />
+    <label for="expenseAmount">Betrag in €</label><input id="expenseAmount" inputmode="decimal" required placeholder="z. B. 12,50" />
+    <label for="expenseCategory">Kategorie</label><select id="expenseCategory"><option>Lebensmittel</option><option>Transport</option><option>Freizeit</option><option>Wohnen</option><option>Gesundheit</option><option>Sonstiges</option></select>
+    <div class="dialog-actions"><button value="cancel" class="secondary-button" type="button" id="cancelExpenseBtn">Abbrechen</button><button class="primary-button" type="submit">Speichern</button></div>
+  </form></dialog>
+
+  <dialog id="settingsDialog" class="dialog"><form method="dialog">
+    <div class="dialog-header"><h2>Einstellungen</h2><button class="icon-button" value="cancel" aria-label="Schließen">×</button></div>
+    <p class="muted">Diese App funktioniert offline und speichert deine Daten nur auf deinem Gerät.</p>
+    <button id="installBtn" class="primary-button wide" type="button" hidden>App installieren</button>
+    <button class="secondary-button wide" value="cancel">Fertig</button>
+  </form></dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
